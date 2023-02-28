@@ -1,0 +1,41 @@
+---
+title: "Particle Tracking"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Open a connection to a FVCOM data source.  In this example the Scituate (MA) Harbor Inundation.
+
+```{r}
+suppressPackageStartupMessages({
+  library(sf) 
+  library(fvcom) 
+  library(dplyr)
+})
+
+
+(X = ScituatePhysics())
+```
+
+Select two starting locations at random.
+
+```{r}
+(p <- X$random_points(n = 2, select_z = "surface") )
+```
+Now track each particle - there are a number of options, see `?particle_track` for details.
+
+```{r}
+track = particle_track(X, p, 
+                       tstep = 60 * 10,
+                       tmax = 3600 * 36,
+                       fixed_z = TRUE)
+```
+
+A simple plot.  It would be nicer if we showed the shoreline for context.
+
+```{r}
+plot_track(track, X = X, title = "Scituate")
+```
